@@ -1,0 +1,26 @@
+import axios from 'axios'
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  headers: { 'Content-Type': 'application/json' }
+})
+
+api.interceptors.request.use(config => {
+  const token = localStorage.getItem('jwt')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+export const authAPI = {
+  login: (data) => api.post('/api/auth/login', data),
+  register: (data) => api.post('/api/auth/register', data),
+}
+
+export const trafficAPI = {
+  predict: (location) => api.get(`/api/traffic/predict/${encodeURIComponent(location)}`),
+  route: (data) => api.post('/api/traffic/route', data),
+  add: (data) => api.post('/api/traffic/add', data),
+  all: () => api.get('/api/traffic/all'),
+}
+
+export default api
